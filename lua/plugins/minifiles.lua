@@ -50,7 +50,11 @@ return {
 
       -- Initialize cache before it's used
       local gitStatusCache = {}
-      local cacheTimeout = 2000 -- Cache timeout in milliseconds
+      local cacheTimeout = 2000
+
+      local function git_root()
+        return vim.fs.root(vim.uv.cwd(), ".git")
+      end
 
       -- State management for visibility toggles - both start as false (hidden)
       local show_dotfiles = false
@@ -85,8 +89,8 @@ return {
           return false
         end
 
-        local cwd = vim.fn.getcwd()
-        if not gitStatusCache[cwd] then
+        local cwd = git_root()
+        if not cwd or not gitStatusCache[cwd] then
           return false
         end
 
@@ -129,7 +133,10 @@ return {
           end
 
           local nlines = vim.api.nvim_buf_line_count(buf_id)
-          local cwd = vim.fn.getcwd()
+          local cwd = git_root()
+          if not cwd then
+            return
+          end
           local escapedcwd = escapePattern(cwd)
           if vim.fn.has("win32") == 1 then
             escapedcwd = escapedcwd:gsub("\\", "/")
@@ -149,10 +156,10 @@ return {
             if status then
               local symbol, hlGroup = mapSymbols(status)
               if status == "!!" then
-                -- Apply Comment highlight to the whole line
-                vim.api.nvim_buf_add_highlight(buf_id, nsMiniFiles, "Comment", i - 1, 0, -1)
-
-                -- Add the symbol at EOL
+                vim.api.nvim_buf_set_extmark(buf_id, nsMiniFiles, i - 1, 0, {
+                  end_col = #vim.api.nvim_buf_get_lines(buf_id, i - 1, i, false)[1],
+                  hl_group = "Comment",
+                })
                 vim.api.nvim_buf_set_extmark(buf_id, nsMiniFiles, i - 1, 0, {
                   virt_text = { { symbol, "Comment" } },
                   virt_text_pos = "eol",
@@ -201,13 +208,6 @@ return {
         return gitStatusMap
       end
 
-      local function is_valid_git_repo()
-        if vim.fn.isdirectory(".git") == 0 then
-          return false
-        end
-        return true
-      end
-
       -- Toggle functions
       local toggle_dotfiles = function()
         show_dotfiles = not show_dotfiles
@@ -220,11 +220,11 @@ return {
       end
 
       local function updateGitStatus(buf_id)
-        if not is_valid_git_repo() then
+        local cwd = git_root()
+        if not cwd then
           return
         end
-        local cwd = vim.fn.getcwd()
-        local currentTime = os.time()
+        local currentTime = vim.uv.now()
         if gitStatusCache[cwd] and currentTime - gitStatusCache[cwd].time < cacheTimeout then
           updateMiniWithGit(buf_id, gitStatusCache[cwd].statusMap)
         else
@@ -326,18 +326,12 @@ return {
         pattern = "MiniFilesBufferUpdate",
         callback = function(sii)
           local bufnr = sii.data.buf_id
-          local cwd = vim.fn.expand("%:p:h")
-          if gitStatusCache[cwd] then
+          local cwd = git_root()
+          if cwd and gitStatusCache[cwd] then
             updateMiniWithGit(bufnr, gitStatusCache[cwd].statusMap)
           end
         end,
       })
     end,
-  },
-  {
-    "folke/snacks.nvim",
-    opts = {
-      explorer = { enabled = false },
-    },
   },
 }

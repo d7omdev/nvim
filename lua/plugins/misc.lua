@@ -2,9 +2,8 @@ return {
   {
     "lambdalisue/vim-suda",
     cmd = { "SudaRead", "SudaWrite" },
-    config = function()
-      -- Expand 'ss' into 'SudaWrite' in the command line
-      vim.cmd([[cab ss SudaWrite<CR>]])
+    init = function()
+      vim.cmd([[cnoreabbrev <expr> ss getcmdtype() == ':' && getcmdline() == 'ss' ? 'SudaWrite' : 'ss']])
     end,
   },
   { "nvchad/volt", lazy = true },
@@ -112,7 +111,7 @@ return {
       highlight_group = "CursorLine",
     },
   },
-  { "habamax/vim-godot", event = "FileType gd" },
+  { "habamax/vim-godot", ft = { "gdscript", "gsl" } },
   { { "RishabhRD/nvim-cheat.sh", event = "VeryLazy" }, { "RishabhRD/popfix", event = "VeryLazy" } },
   {
     "stevearc/quicker.nvim",
@@ -133,7 +132,7 @@ return {
         end,
         prompt_for_file_name = true, ---@type boolean
         file_name = "%Y-%m-%d-at-%H-%M-%S", ---@type string
-        process_cmd = "convert - png:-", ---@type string
+        process_cmd = "magick - png:-", ---@type string
       },
       filetypes = {
         markdown = {
@@ -145,11 +144,6 @@ return {
     keys = {
       { "<leader>v", "<cmd>PasteImage<cr>", desc = "Paste image from system clipboard" },
     },
-  },
-  {
-    "nvim-mini/mini.diff",
-    event = "VeryLazy",
-    version = "*",
   },
   {
     "barrett-ruth/live-server.nvim",
@@ -205,6 +199,7 @@ return {
   },
   {
     "esmuellert/vscode-diff.nvim",
+    cmd = { "CodeDiff", "VscodeDiff" },
     dependencies = { "MunifTanjim/nui.nvim" },
   },
   -- {
@@ -216,16 +211,9 @@ return {
   -- },
   {
     "chriswritescode-dev/consolelog.nvim",
+    cmd = { "ConsoleLogToggle", "ConsoleLogRun", "ConsoleLogClear", "ConsoleLogInspect" },
     config = function()
       require("consolelog").setup()
-    end,
-  },
-  {
-    "Wansmer/symbol-usage.nvim",
-    enabled = false,
-    event = "BufReadPre",
-    config = function()
-      require("symbol-usage").setup()
     end,
   },
   {
@@ -248,5 +236,10 @@ return {
         keymaps = { toggle = "<leader>rv" },
       })
     end,
+  },
+  {
+    "nacro90/numb.nvim",
+    event = "CmdlineEnter",
+    opts = {},
   },
 }

@@ -1,7 +1,6 @@
 return {
   "salkhalil/summon.nvim",
   event = "BufRead",
-  opts = {},
   config = function()
     require("summon").setup({
       -- Global defaults (apply to all commands unless overridden)
@@ -38,7 +37,7 @@ return {
           type = "file",
           command = "~/Documents/todos.md",
           title = " TODOs ",
-          keymap = "<leader>t",
+          keymap = "<leader>T",
           filetype = "markdown", -- optional: override auto-detected filetype
         },
       },

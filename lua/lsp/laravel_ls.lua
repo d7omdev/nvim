@@ -1,12 +1,13 @@
 ---@type table<string, vim.lsp.Config>
 return {
   laravel_ls = {
-    cmd = { vim.fn.stdpath("data") .. "/mason/bin/laravel-ls" },
+    cmd = { "laravel-ls" },
     filetypes = { "php", "blade" },
     root_markers = { "artisan" },
+    workspace_required = true,
     init_options = {
       php = {
-        bin = "/home/d7om/.config/herd-lite/bin/php",
+        bin = vim.fn.exepath("php") ~= "" and vim.fn.exepath("php") or "php",
       },
     },
   },

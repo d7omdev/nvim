@@ -3,29 +3,6 @@
 -- Configs are loaded from lsp/ folder
 -- ============================================
 
--- TS diagnostic handler function (reused by multiple servers)
-local function setup_ts_diagnostics(_, result, ctx, _)
-  if not result.diagnostics then
-    return
-  end
-
-  local idx = 1
-  while idx <= #result.diagnostics do
-    local entry = result.diagnostics[idx]
-    local formatter = require("format-ts-errors")[entry.code]
-    entry.message = formatter and formatter(entry.message) or entry.message
-
-    -- Remove specific TS diagnostics (code 80001)
-    if entry.code == 80001 then
-      table.remove(result.diagnostics, idx)
-    else
-      idx = idx + 1
-    end
-  end
-
-  vim.lsp.diagnostic.on_publish_diagnostics(_, result, ctx)
-end
-
 return {
   {
     "neovim/nvim-lspconfig",
@@ -33,6 +10,13 @@ return {
       local ts = require("lsp.typescript")
       opts.diagnostics = vim.tbl_deep_extend("force", opts.diagnostics or {}, {
         virtual_text = false,
+        float = {
+          border = "rounded",
+          max_width = 60,
+          max_height = 10,
+          focusable = false,
+          source = true,
+        },
       })
       opts.inlay_hints = vim.tbl_deep_extend("force", opts.inlay_hints or {}, {
         enabled = true,
@@ -42,28 +26,26 @@ return {
       opts.servers = vim.tbl_deep_extend("force", opts.servers or {}, {
         ts_ls = ts.ts_ls,
         vtsls = ts.vtsls,
+        tsgo = ts.tsgo,
         eslint = ts.eslint,
-        volar = ts.volar,
+        vue_ls = ts.vue_ls,
         cssls = require("lsp.css").cssls,
         qmlls = require("lsp.qml"),
         intelephense = require("lsp.php").intelephense,
         laravel_ls = require("lsp.laravel_ls").laravel_ls,
+        gdscript = require("lsp.gdscript"),
       })
 
       opts.setup = vim.tbl_deep_extend("force", opts.setup or {}, {
-        ["typescript-tools"] = function(_, opts)
-          opts.handlers = opts.handlers or {}
-          opts.handlers["textDocument/publishDiagnostics"] = setup_ts_diagnostics
-        end,
-
         vtsls = function(_, opts)
           opts.handlers = opts.handlers or {}
-          opts.handlers["textDocument/publishDiagnostics"] = setup_ts_diagnostics
+          opts.handlers["textDocument/publishDiagnostics"] = ts.publish_diagnostics
         end,
 
         -- GDScript custom keymaps
         gdscript = function(_, opts)
           vim.api.nvim_create_autocmd("LspAttach", {
+            group = vim.api.nvim_create_augroup("user_gdscript_lsp", { clear = true }),
             callback = function(args)
               local client = vim.lsp.get_client_by_id(args.data.client_id)
               if client and client.name == "gdscript" then
@@ -80,19 +62,13 @@ return {
         -- QML custom setup
         qmlls = function(_, opts)
           vim.api.nvim_create_autocmd("LspAttach", {
+            group = vim.api.nvim_create_augroup("user_qmlls_lsp", { clear = true }),
             callback = function(args)
               local client = vim.lsp.get_client_by_id(args.data.client_id)
               if client and client.name == "qmlls" then
                 -- Explicitly set go-to-definition keymap
                 vim.keymap.set("n", "gd", vim.lsp.buf.definition, {
                   desc = "Go to definition",
-                  silent = true,
-                  buffer = args.buf,
-                })
-
-                -- Additional QML-specific keymaps
-                vim.keymap.set("n", "K", vim.lsp.buf.hover, {
-                  desc = "Hover documentation",
                   silent = true,
                   buffer = args.buf,
                 })
@@ -188,7 +164,7 @@ return {
         table.insert(opts.formatters_by_ft[ft], "prettierd")
       end
 
-      opts.formatters_by_ft["php"] = { first = { "pint", "php_cs_fixer" } }
+      opts.formatters_by_ft["php"] = { "pint", "php_cs_fixer", stop_after_first = true }
       opts.formatters_by_ft["blade"] = { "blade-formatter" }
 
       opts.formatters.prettierd = {

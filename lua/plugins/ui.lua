@@ -1,13 +1,9 @@
 return {
-  {
-    "catppuccin/nvim",
-    event = "BufRead",
-  },
-  { "tiagovla/scope.nvim", config = true },
+  { "tiagovla/scope.nvim", event = "VeryLazy", config = true },
   {
     "akinsho/bufferline.nvim",
     enabled = true,
-    config = require("plugins.config.bufferline"),
+    opts = require("plugins.config.bufferline"),
   },
   {
     "mvllow/modes.nvim",
@@ -43,8 +39,9 @@ return {
           next_mapping = "nzzzv",
           prev_mapping = "Nzzzv",
         },
+        -- its hijack replays the old rhs via feedkeys("n"), which can't expand yanky's <Plug> maps
         paste = {
-          enabled = true,
+          enabled = false,
           default_animation = "reverse_fade",
           paste_mapping = "p",
           Paste_mapping = "P",
@@ -67,22 +64,8 @@ return {
     },
   },
   {
-    "https://git.sr.ht/~whynothugo/lsp_lines.nvim",
-    event = "LspAttach",
-    enabled = false,
-    config = function()
-      vim.diagnostic.config({ virtual_lines = { only_current_line = true } })
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = { "lazy", "text" },
-        callback = function()
-          vim.diagnostic.config({ virtual_lines = false })
-        end,
-      })
-      require("lsp_lines").setup()
-    end,
-  },
-  {
     "folke/drop.nvim",
+    event = "VimEnter",
     opts = {
       filetypes = { "dashboard", "alpha", "ministarter", "snacks_dashboard" },
     },

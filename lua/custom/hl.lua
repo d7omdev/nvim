@@ -1,23 +1,28 @@
-local colors = dofile(vim.g.base46_cache .. "colors")
-local isTransparent = require("custom.utils").is_transparent_theme()
-_G.Colors = colors
-
 local M = {}
-M.is_transparent = isTransparent
 local hl = vim.api.nvim_set_hl
 
-if not isTransparent then
-  hl(0, "TelescopeBorder", { fg = "#242728", bg = "#242728" })
-  hl(0, "SnacksPickerBorder", { fg = "#1E2122", bg = "#1E2122" })
-  hl(0, "SnacksPickerInputBorder", { fg = "#242728", bg = "#242728" })
-else
-  hl(0, "SnacksPickerBorder", { fg = "#1E2122", bg = "None" })
-  hl(0, "AvantePromptInput", { fg = Colors.white, bg = "#1E2122" })
-  hl(0, "AvantePromptInputBorder", { fg = "#2D3031", bg = "#1E2122" })
-  hl(0, "TinyInlineDiagnosticVirtualTextArrow", { fg = Colors.white, bg = "NONE" })
+local function load_colors()
+  local colors = dofile(vim.g.base46_cache .. "colors")
+  _G.Colors = colors
+  M.is_transparent = require("custom.utils").is_transparent_theme()
+  return colors
 end
 
-hl(0, "St_HtmlServer", { fg = Colors.teal, bg = "NONE" })
+local colors = load_colors()
+
+local function apply_explicit(c)
+  if not M.is_transparent then
+    hl(0, "TelescopeBorder", { fg = "#242728", bg = "#242728" })
+    hl(0, "SnacksPickerBorder", { fg = "#1E2122", bg = "#1E2122" })
+    hl(0, "SnacksPickerInputBorder", { fg = "#242728", bg = "#242728" })
+  else
+    hl(0, "SnacksPickerBorder", { fg = "#1E2122", bg = "None" })
+    hl(0, "AvantePromptInput", { fg = c.white, bg = "#1E2122" })
+    hl(0, "AvantePromptInputBorder", { fg = "#2D3031", bg = "#1E2122" })
+    hl(0, "TinyInlineDiagnosticVirtualTextArrow", { fg = c.white, bg = "NONE" })
+  end
+  hl(0, "St_HtmlServer", { fg = c.teal, bg = "NONE" })
+end
 
 local highlight_maps = {
   -- Basic mappings
@@ -81,7 +86,6 @@ local highlight_maps = {
 
   misc = {
     ["SagaBorder"] = "@symbol",
-    ["MiniPickBorder"] = "TelescopeBorder",
   },
 }
 
@@ -133,7 +137,7 @@ function M.setup_highlights()
     local cmp_hl = string.format("CmpItemKind%s", kind)
     vim.cmd(string.format("hi! link %s %s", blink_hl, cmp_hl))
   end
-  vim.api.nvim_set_hl(0, "@keyword.repeat", { fg = colors.yellow, italic = true, bold = true })
+  apply_explicit(colors)
 end
 
 -- ========================
@@ -147,17 +151,15 @@ function M.set_hl(group, fg, bg, opts)
   hl(0, group, opts)
 end
 
-M.statusline_bg = Snacks.util.color("StatusLine", "bg")
-M.file_bg = Snacks.util.color("St_file", "bg")
-
-M.highlights = {
-  St_macro_recording = { fg = "#CA6169", bg = M.statusline_bg, opts = { bold = true } },
-  Updates = { fg = colors.teal, bg = "NONE" },
-  St_Updates_Icon = { fg = colors.teal, bg = "NONE" },
-  St_Updates_sep = { fg = colors.teal, bg = M.statusline_bg },
-}
-
 function M.apply_highlights()
+  M.statusline_bg = Snacks.util.color("StatusLine", "bg")
+  M.file_bg = Snacks.util.color("St_file", "bg")
+  M.highlights = {
+    St_macro_recording = { fg = "#CA6169", bg = M.statusline_bg, opts = { bold = true } },
+    Updates = { fg = colors.teal, bg = "NONE" },
+    St_Updates_Icon = { fg = colors.teal, bg = "NONE" },
+    St_Updates_sep = { fg = colors.teal, bg = M.statusline_bg },
+  }
   for group, highlight in pairs(M.highlights) do
     M.set_hl(group, highlight.fg, highlight.bg, highlight.opts)
   end
@@ -165,11 +167,13 @@ end
 
 M.apply_highlights()
 
-vim.api.nvim_create_autocmd({ "ColorScheme", "BufWritePost", "FileType" }, {
-  pattern = { "NvThemeReload" },
-  callback = function()
-    M.setup_highlights()
-  end,
-})
+local group = vim.api.nvim_create_augroup("custom_hl", { clear = true })
+local function reload()
+  colors = load_colors()
+  M.setup_highlights()
+  M.apply_highlights()
+end
+vim.api.nvim_create_autocmd("User", { group = group, pattern = "NvThemeReload", callback = reload })
+vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = reload })
 
 return M

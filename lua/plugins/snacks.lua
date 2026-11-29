@@ -64,6 +64,12 @@ opts.picker = {
   },
 }
 
+local md_preview
+opts.picker.preview = function(ctx)
+  md_preview = md_preview or require("md-render.snacks").preview()
+  return md_preview(ctx)
+end
+
 -- ===============================
 -- Indent Configuration
 -- ===============================
@@ -152,7 +158,7 @@ opts.dashboard = {
       title = "Git Status",
       section = "terminal",
       enabled = vim.fn.isdirectory(".git") == 1,
-      cmd = "hub status --short --branch --renames",
+      cmd = "git status --short --branch --renames",
       height = 5,
       padding = 1,
       ttl = 5 * 60,
@@ -257,9 +263,7 @@ return {
     "folke/snacks.nvim",
     priority = 1000,
     lazy = false,
-    opts = vim.tbl_deep_extend("force", opts, {
-      explorer = { enabled = false },
-    }),
+    opts = opts,
     keys = vim.list_extend(keys, {
       { "<leader>fe", false },
       { "<leader>fE", false },

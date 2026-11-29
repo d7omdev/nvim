@@ -5,13 +5,12 @@ return {
     opts = function()
       local hi = require("mini.hipatterns")
 
-      -- Helper function to convert OKLCH to RGB
       local function oklch_to_rgb(l, c, h)
         -- Convert to OKLab
         local a = c * math.cos(math.rad(h))
         local b = c * math.sin(math.rad(h))
 
-        -- OKLab to linear RGB (simplified conversion)
+        -- OKLab to linear sRGB
         local l_ = l + 0.3963377774 * a + 0.2158037573 * b
         local m_ = l - 0.1055613458 * a - 0.0638541728 * b
         local s_ = l - 0.0894841775 * a - 1.2914855480 * b
@@ -24,38 +23,21 @@ return {
         local g = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3
         local b_ = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3
 
-        -- Clamp and convert to 0-255
-        local function clamp(x)
-          return math.max(0, math.min(1, x))
+        local function to_byte(x)
+          x = math.max(0, math.min(1, x))
+          x = x <= 0.0031308 and 12.92 * x or 1.055 * x ^ (1 / 2.4) - 0.055
+          return math.floor(x * 255 + 0.5)
         end
 
-        r = math.floor(clamp(r) * 255 + 0.5)
-        g = math.floor(clamp(g) * 255 + 0.5)
-        b_ = math.floor(clamp(b_) * 255 + 0.5)
-
-        return string.format("#%02x%02x%02x", r, g, b_)
+        return string.format("#%02x%02x%02x", to_byte(r), to_byte(g), to_byte(b_))
       end
 
       return {
         highlighters = {
-          -- Highlight hex colors
-          hex_color = hi.gen_highlighter.hex_color(),
-
-          -- Highlight OKLCH colors
           oklch = {
             pattern = "oklch%([^%)]+%)",
             group = function(_, match)
-              -- Extract L, C, H values
-              local l, c, h = match:match("oklch%(%s*([%d%.]+)%%?%s+([%d%.]+)%s+([%d%.]+)")
-
-              if not l then
-                -- Try with alpha channel
-                l, c, h = match:match("oklch%(%s*([%d%.]+)%%?%s+([%d%.]+)%s+([%d%.]+)%s*/")
-              end
-
-              if not l or not c or not h then
-                return nil
-              end
+              local l, pct, c, h = match:match("oklch%(%s*([%d%.]+)(%%?)%s+([%d%.]+)%s+([%d%.]+)")
 
               l = tonumber(l)
               c = tonumber(c)
@@ -65,8 +47,7 @@ return {
                 return nil
               end
 
-              -- Normalize lightness to 0-1 if it's a percentage
-              if match:match("%%") then
+              if pct == "%" then
                 l = l / 100
               end
 

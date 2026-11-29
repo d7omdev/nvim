@@ -1,7 +1,7 @@
 return {
   "carlos-algms/agentic.nvim",
   dependencies = {
-    { "hakonharnes/img-clip.nvim", opts = {} },
+    "HakonHarnes/img-clip.nvim",
   },
   opts = {
     provider = "claude-agent-acp",
@@ -51,6 +51,14 @@ return {
       desc = "Agentic Restore session",
       silent = true,
       mode = { "n", "v", "i" },
+    },
+    {
+      "<leader>ap",
+      function()
+        require("agentic").switch_provider()
+      end,
+      desc = "Switch Agentic provider",
+      mode = { "n", "v" },
     },
     {
       "<leader>ad",

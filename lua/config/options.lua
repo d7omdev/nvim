@@ -20,8 +20,6 @@ elseif vim.env.GHOSTTY_RESOURCES_DIR or vim.env.GHOSTTY_BIN_DIR then
   vim.env.SNACKS_GHOSTTY = "1"
 end
 
-opt.laststatus = 3
-
 opt.clipboard = "unnamedplus"
 
 -- Make cursor blink
@@ -30,29 +28,12 @@ opt.guicursor = {
   "a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor",
   "sm:block-blinkwait175-blinkoff150-blinkon175",
 }
-opt.linebreak = true
 -- Set tab width
 opt.expandtab = false
 opt.tabstop = 4
 opt.shiftwidth = 4
-opt.autoindent = true
 
 vim.cmd([[cab Wq wq]])
-
-vim.diagnostic.config({
-  virtual_text = false,
-  signs = true,
-  underline = true,
-  update_in_insert = false,
-  severity_sort = true,
-  float = {
-    border = "rounded",
-    max_width = 60,
-    max_height = 10,
-    focusable = false,
-    source = "always",
-  },
-})
 
 vim.cmd([[tnoremap <C-A-_> pwd\|wl-copy<CR><C-\><C-n>:cd <C-r>+<CR>]])
 
@@ -72,27 +53,11 @@ opt.diffopt = {
 
 opt.fillchars:append({ eob = " " })
 
-vim.loader.enable()
-
--- Performance optimizations
-opt.updatetime = 200 -- Faster completion and diagnostics
-opt.timeoutlen = 300 -- Faster which-key popup
-opt.redrawtime = 1500 -- Time in ms for redrawing display
-opt.ttimeoutlen = 10 -- Faster key sequence completion
-opt.lazyredraw = false -- Don't use lazyredraw (can cause issues with some plugins)
+opt.redrawtime = 1500
+opt.ttimeoutlen = 10
 
 -- Better search performance
 opt.inccommand = "split" -- Show preview of substitutions
-
--- Scss syntax highlighting in Vue files (lazy loaded)
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "vue",
-  once = true,
-  callback = function()
-    vim.cmd([[syntax include @scss syntax/scss.vim]])
-    vim.cmd([[syntax region vueStyle matchgroup=vueTag start=/<style\s*lang="scss"\s*scoped\s*>/ end=/<\/style>/ contains=@scss keepend]])
-  end,
-})
 
 opt.exrc = true
 opt.secure = true

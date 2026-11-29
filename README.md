@@ -2,7 +2,7 @@
 
 This repository contains my personal Neovim configuration.
 
-![Dashvoard](./README-img/dash-img.png)
+![Dashboard](./README-img/dash-img.png)
 ![Window](./README-img/window-img.png)
 
 ## Installation

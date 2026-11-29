@@ -1,15 +1,6 @@
 return {
   "philosofonusus/ecolog.nvim",
   event = "VeryLazy",
-  config = function()
-    require("ecolog").setup({
-      integrations = {
-        lsp = true,
-        blink_cmp = true,
-        lspsaga = true,
-      },
-    })
-  end,
   -- Optional: you can add some keybindings
   -- (I personally use lspsaga so check out lspsaga integration or lsp integration for a smoother experience without separate keybindings)
   keys = {
@@ -18,6 +9,11 @@ return {
     { "<leader>Es", "<cmd>EcologSelect<cr>", desc = "Switch env file" },
   },
   opts = {
+    integrations = {
+      lsp = true,
+      blink_cmp = true,
+      lspsaga = true,
+    },
     -- Enables shelter mode for sensitive values
     shelter = {
       configuration = {

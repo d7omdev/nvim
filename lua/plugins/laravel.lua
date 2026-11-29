@@ -175,33 +175,15 @@ return {
         desc = "Test output",
       },
     },
-    opts = {
-      adapters = { "neotest-pest" },
-    },
+    opts = function(_, opts)
+      opts.adapters = opts.adapters or {}
+      table.insert(opts.adapters, require("neotest-pest")())
+    end,
   },
 
   -- Blade treesitter grammar
   {
     "nvim-treesitter/nvim-treesitter",
-    init = function()
-      vim.filetype.add({
-        pattern = { [".*%.blade%.php"] = "blade" },
-      })
-      pcall(function()
-        local parsers = require("nvim-treesitter.parsers")
-        local get_configs = parsers.get_parser_configs
-        if get_configs then
-          get_configs().blade = {
-            install_info = {
-              url = "https://github.com/EmranMR/tree-sitter-blade",
-              files = { "src/parser.c" },
-              branch = "main",
-            },
-            filetype = "blade",
-          }
-        end
-      end)
-    end,
     opts = {
       ensure_installed = { "blade", "php_only" },
     },

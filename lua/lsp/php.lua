@@ -1,21 +1,19 @@
 ---@type table<string, vim.lsp.Config>
 return {
-  phpantom = {
-    cmd = { vim.fn.expand("~/.local/bin/phpantom_lsp") },
-    filetypes = { "php" },
-    root_markers = { "composer.json", ".git" },
-  },
-
   intelephense = {
     filetypes = { "php", "blade" },
     get_language_id = function(_, filetype)
       return filetype == "blade" and "php" or filetype
     end,
+    before_init = function(_, config)
+      local version = vim.fn.executable("php") == 1
+          and vim.fn.system({ "php", "-r", 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' })
+        or ""
+      config.settings.intelephense.environment.phpVersion = version:match("^%d+%.%d+") or "8.0"
+    end,
     settings = {
       intelephense = {
-        environment = {
-          phpVersion = (vim.fn.system("php -r 'echo PHP_MAJOR_VERSION.\".\".(PHP_MINOR_VERSION);'")):match("^%d+%.%d+") or "8.0",
-        },
+        environment = {},
         stubs = {
           "apache", "bcmath", "bz2", "calendar", "com_dotnet", "Core", "curl",
           "date", "dba", "dom", "enchant", "exif", "FFI", "fileinfo", "filter",

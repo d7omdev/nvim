@@ -113,8 +113,6 @@ options.ui = {
         local function format_client_name(name)
           if name == "typescript-tools" then
             return "ts-tools"
-          elseif name == "tailwind-tools" then
-            return "tw-tools"
           else
             return name
           end
@@ -221,11 +219,5 @@ map("n", "<leader>cN", require("nvchad.lsp.renamer"), { desc = "Nvchad Rename" }
 map("n", "<leader>tT", function()
   require("base46").toggle_transparency()
 end, { desc = "Toggle transparency" })
-
--- Merge with external config if exists
-local status, chadrc = pcall(require, "chadrc")
-if status then
-  vim.tbl_deep_extend("force", options, chadrc)
-end
 
 return options

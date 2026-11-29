@@ -21,19 +21,6 @@ return {
           layout = "diff4_mixed",
         },
       },
-      hooks = {
-        view_opened = function(view)
-          -- Store current colorscheme
-          vim.g.old_colorscheme = vim.g.colors_name
-          -- Switch to github theme
-        end,
-        view_closed = function()
-          -- Restore previous colorscheme
-          if vim.g.old_colorscheme then
-            vim.cmd("colorscheme " .. vim.g.old_colorscheme)
-          end
-        end,
-      },
     })
   end,
 }

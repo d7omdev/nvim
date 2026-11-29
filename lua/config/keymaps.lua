@@ -48,9 +48,9 @@ end
 
 local function markdown_preview()
   if vim.bo.filetype == "markdown" then
-    vim.fn.system("xdg-open http://localhost:8989")
+    vim.ui.open("http://localhost:8989")
   else
-    vim.notify("Not a markdown file!", "warn")
+    vim.notify("Not a markdown file!", vim.log.levels.WARN)
   end
 end
 
@@ -69,12 +69,8 @@ wk.add({
   { "<leader>t", group = "+Themes & Tailwind" },
   { "<leader>G", group = "+Gitsigns" },
   { "<leader>E", group = "+Ecolog" },
-})
-
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(args)
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, opts("Show hover doc", { buffer = args.buf }))
-  end,
+  { "<leader>R", group = "+Overseer" },
+  { "<leader>I", group = "+AI inline" },
 })
 
 -- ============================================================================
@@ -91,10 +87,6 @@ local keymaps = {
   { N, "<C-A-j>", "yy]p", opts("Duplicate line down") },
   { V, "<C-A-k>", "yP", opts("Duplicate selection up") },
   { V, "<C-A-j>", "y]p", opts("Duplicate selection down") },
-  { N, "<C-h>", "<C-w>h", opts("Go to left window") },
-  { N, "<C-j>", "<C-w>j", opts("Go to down window") },
-  { N, "<C-k>", "<C-w>k", opts("Go to up window") },
-  { N, "<C-l>", "<C-w>l", opts("Go to right window") },
 
   -- Visual mode
   { N, "<A-v>", "<C-v>", opts("Block selection") },
@@ -155,7 +147,6 @@ local keymaps = {
   -- BUFFERS & WINDOWS
   -- ===========================================================================
 
-  { N, "<leader>bd", "<cmd>lua Snacks.bufdelete()<CR>", opts("Delete buffer") },
   {
     N,
     "<C-p>",
@@ -228,41 +219,16 @@ local keymaps = {
   { N, "<leader>L", toggle_loclist, opts("Toggle loclist") },
 
   -- ===========================================================================
-  -- SESSION MANAGEMENT
-  -- ===========================================================================
-
-  { N, "<leader>qS", require("persistence").select, opts("Select session") },
-  {
-    N,
-    "<leader>ql",
-    function()
-      require("persistence").load({ last = true })
-    end,
-    opts("Load last session"),
-  },
-  { N, "<leader>qd", require("persistence").stop, opts("Don't save current session") },
-
-  -- ===========================================================================
   -- OBSIDIAN
   -- ===========================================================================
 
-  { N, "<leader>On", ":execute 'ObsidianNew ' . input('Enter a name: ')<CR>", opts("New note") },
-  { N, "<leader>Of", require("custom.obsidian").follow_link, opts("Follow link") },
-  { N, "<leader>Or", ":execute 'ObsidianRename ' . input('Enter new name: ')<CR>", opts("Rename note") },
-
-  -- ===========================================================================
-  -- TAILWIND TOOLS
-  -- ===========================================================================
-
-  { N, "<leader>tts", "<cmd>TailwindSort<CR>", opts("Tailwind Sort") },
-  { N, "<leader>ttS", "<cmd>TailwindSortSelection<CR>", opts("Tailwind Sort Selection") },
-  { N, "<leader>ttc", "<cmd>TailwindConcealToggle<CR>", opts("Tailwind Conceal Toggle") },
+  { N, "<leader>Of", "<cmd>Obsidian follow_link<cr>", opts("Follow link") },
 
   -- ===========================================================================
   -- OVERSEER (Task Runner)
   -- ===========================================================================
 
-  { N, "<leader>R", "<cmd>OverseerRunC<CR>", opts("Overseer Run") },
+  { N, "<leader>Rr", "<cmd>OverseerRunC<CR>", opts("Overseer Run") },
   { N, "<leader>Rt", "<cmd>OverseerToggle<CR>", opts("Overseer Toggle") },
 
   -- ===========================================================================
@@ -298,7 +264,12 @@ local keymaps = {
   -- AI TOOLS
   -- ===========================================================================
 
-  { V, "<leader>i", require("custom.ai-inline").edit_selection, opts("Claude inline edit") },
+  { V, "<leader>i", require("custom.ai-inline").edit_selection, opts("AI inline edit selection") },
+  { N, "<leader>i", require("custom.ai-inline").edit, opts("AI inline edit enclosing node") },
+  { N, "<leader>Ig", require("custom.ai-inline").generate, opts("AI generate below cursor") },
+  { N_V, "<leader>Ie", require("custom.ai-inline").explain, opts("AI explain") },
+  { N, "<leader>Ic", require("custom.ai-inline").cancel, opts("AI cancel request") },
+  { N, "<leader>Im", require("custom.ai-inline").select_model, opts("AI select model") },
   { N_V, "<leader>Y", Utils.copy_for_ai, opts("Copy for AI (path + numbered lines)") },
 }
 

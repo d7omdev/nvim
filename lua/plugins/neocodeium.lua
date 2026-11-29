@@ -28,20 +28,12 @@ return {
       -- Otherwise check blink menu
       local blink_ok, blink = pcall(require, "blink.cmp")
       if blink_ok and blink.is_visible() then
-        return blink.select_and_accept()
+        blink.select_and_accept()
+        return ""
       end
       -- Fallback to normal tab
       return vim.api.nvim_replace_termcodes("<Tab>", true, true, true)
     end, { expr = true, silent = true })
-
-    -- Clear on Esc (don't block it)
-    vim.keymap.set("i", "<Esc>", function()
-      if neocodeium.visible() then
-        neocodeium.clear()
-      end
-      -- Always send Esc
-      vim.cmd("stopinsert")
-    end, { silent = true })
 
     -- Accept word
     vim.keymap.set("i", "<C-l>", function()
@@ -63,7 +55,7 @@ return {
     end, { desc = "NeoCodeium: Previous suggestion" })
 
     -- Clear suggestion
-    vim.keymap.set("i", "<C-x>", function()
+    vim.keymap.set("i", "<M-c>", function()
       require("neocodeium").clear()
     end, { desc = "NeoCodeium: Clear suggestion" })
   end,

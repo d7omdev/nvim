@@ -8,12 +8,13 @@ local js_based_languages = {
 }
 
 return {
-  { "nvim-neotest/nvim-nio", event = "BufReadPost" },
   {
     "mfussenegger/nvim-dap",
-    event = "BufReadPost",
     config = function()
       local dap = require("dap")
+      local vscode = require("dap.ext.vscode")
+      vscode.type_to_filetypes["pwa-node"] = js_based_languages
+      vscode.type_to_filetypes["firefox"] = js_based_languages
 
       local Config = require("lazyvim.config")
       vim.api.nvim_set_hl(0, "DapStoppedLine", { default = true, link = "Visual" })
@@ -115,13 +116,6 @@ return {
       {
         "<leader>da",
         function()
-          if vim.fn.filereadable(".vscode/launch.json") then
-            local dap_vscode = require("dap.ext.vscode")
-            dap_vscode.load_launchjs(nil, {
-              ["pwa-node"] = js_based_languages,
-              ["firefox"] = js_based_languages,
-            })
-          end
           require("dap").continue()
         end,
         desc = "Run with Args",

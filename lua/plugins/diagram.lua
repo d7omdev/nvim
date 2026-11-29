@@ -36,11 +36,6 @@ return {
           mermaid = {
             theme = "dark",
             background = "transparent", -- nil | "transparent" | "white" | "#hex"
-            -- npm @mermaid-js/mermaid-cli (bun install -g @mermaid-js/mermaid-cli)
-            -- drives Chromium via Puppeteer. We point it at the system Chrome
-            -- and pass --no-sandbox through a puppeteer config file (the only
-            -- way mmdc forwards browser args — it rejects --no-sandbox directly).
-            cli_args = { "-p", vim.fn.expand("~/.config/nvim/puppeteer-config.json") },
           },
         },
       }

@@ -9,18 +9,17 @@ return {
     "sources.completion.enabled_providers",
     "sources.compat",
     "sources.default",
-    "ecolog",
   },
-  enabled = function()
-    return not vim.tbl_contains({ "AvanteInput", "minifiles" }, vim.bo.filetype)
-      and vim.bo.buftype ~= "prompt"
-      and vim.b.completion ~= false
-  end,
   event = "InsertEnter",
 
   ---@module 'blink.cmp'
   ---@type blink.cmp.Config
   opts = {
+    enabled = function()
+      return not vim.tbl_contains({ "AvanteInput", "minifiles" }, vim.bo.filetype)
+        and vim.bo.buftype ~= "prompt"
+        and vim.b.completion ~= false
+    end,
     completion = {
       accept = {
         auto_brackets = {
@@ -57,7 +56,7 @@ return {
     },
     signature = { enabled = true, window = { border = "single" } },
     sources = {
-      default = { "snippets", "lsp", "path", "buffer", "laravel" },
+      default = { "laravel" },
       providers = {
         laravel = {
           name = "laravel",

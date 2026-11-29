@@ -8,27 +8,26 @@ local txt = function(str, hl)
   return a
 end
 
-local btn = function(str, hl, func, arg)
-  str = hl and txt(str, hl) or str
-  arg = arg or ""
-  return "%" .. arg .. "@Tb" .. func .. "@" .. str .. "%X"
-end
-
 vim.cmd("function! TbToggle_theme(a,b,c,d) \n lua require('base46').toggle_theme() \n endfunction")
 vim.cmd("function! TbCloseAllBufs(a,b,c,d) \n lua Utils.close_all_buffers() \n endfunction")
 
-return function()
-  require("bufferline").setup({
+return function(_, opts)
+  local ok, colors = pcall(dofile, vim.g.base46_cache .. "colors")
+  colors = ok and type(colors) == "table" and colors or {}
+  local bg = colors.black or "#1E2122"
+  local lightbg = colors.lightbg or "#2D3031"
+
+  return vim.tbl_deep_extend("force", opts, {
     highlights = {
       buffer_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       duplicate_selected = {
-        bg = "#1E2122",
+        bg = bg,
         bold = true,
       },
       duplicate_visible = {
-        bg = "#1E2122",
+        bg = bg,
         bold = false,
         italic = false,
       },
@@ -38,54 +37,55 @@ return function()
       },
       close_button_selected = {
         fg = "#CA6169",
-        bg = "#2D3031",
+        bg = lightbg,
       },
       separator_selected = {
-        fg = "#1E2122",
-        bg = "#1E2122",
+        fg = bg,
+        bg = bg,
       },
       modified_selected = {
-        bg = "#2D3031",
+        bg = lightbg,
       },
       indicator_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       diagnostic = {
-        bg = "#1E2122",
+        bg = bg,
       },
       diagnostic_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       hint_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       hint_diagnostic_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       info_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       info_diagnostic_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       warning_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       warning_diagnostic_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       error_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       error_diagnostic_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
       pick_selected = {
-        bg = "#1E2122",
+        bg = bg,
       },
     },
 
     options = {
+      always_show_bufferline = true,
       separator_style = { "", "" },
       buffer_close_icon = " ",
       modified_icon = " ",

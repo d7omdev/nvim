@@ -116,12 +116,23 @@ local function extract_keys(type_text)
   return table.concat(parts, " | ")
 end
 
-local function request_type(bufnr, row, col, callback)
+local TS_CLIENTS = { "typescript-tools", "vtsls", "tsgo", "ts_ls" }
+
+local function ts_client(bufnr)
+  for _, name in ipairs(TS_CLIENTS) do
+    local client = vim.lsp.get_clients({ bufnr = bufnr, name = name })[1]
+    if client then
+      return client
+    end
+  end
+end
+
+local function request_type(client, bufnr, row, line, col, callback)
   local params = {
     textDocument = vim.lsp.util.make_text_document_params(bufnr),
-    position = { line = row, character = col },
+    position = { line = row, character = vim.str_utfindex(line, client.offset_encoding, col, false) },
   }
-  vim.lsp.buf_request(bufnr, "textDocument/hover", params, function(err, result)
+  client:request("textDocument/hover", params, function(err, result)
     if err or not result or not result.contents then
       callback(nil)
       return
@@ -141,7 +152,7 @@ local function request_type(bufnr, row, col, callback)
       text = table.concat(parts, "\n")
     end
     callback(strip_to_type(text))
-  end)
+  end, bufnr)
 end
 
 function M.refresh()
@@ -150,6 +161,11 @@ function M.refresh()
 
   local ft = vim.bo[bufnr].filetype
   if ft ~= "typescript" and ft ~= "typescriptreact" and ft ~= "javascript" and ft ~= "javascriptreact" then
+    return
+  end
+
+  local client = ts_client(bufnr)
+  if not client then
     return
   end
 
@@ -164,7 +180,7 @@ function M.refresh()
   local remaining = #matches
 
   for i, m in ipairs(matches) do
-    request_type(bufnr, row, m.ident_col, function(typ)
+    request_type(client, bufnr, row, line, m.ident_col, function(typ)
       if token ~= pending_token then return end
       local rendered = typ
       if m.kind == "keyof" then

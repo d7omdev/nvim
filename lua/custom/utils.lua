@@ -79,7 +79,7 @@ function M.wrap_with_tag()
   }
 
   -- Create menu items for vim.ui.select
-  local menu_items = vim.tbl_extend("force", common_tags, { "Custom..." })
+  local menu_items = vim.list_extend(vim.deepcopy(common_tags), { "Custom..." })
 
   -- Show selection menu
   M.items_select(menu_items, {
@@ -133,7 +133,7 @@ function M.open_github_repo()
   local url = "https://github.com/" .. repo
   vim.notify("Opening: " .. url, vim.log.levels.INFO)
 
-  vim.fn.jobstart({ "xdg-open", url }, { detach = true })
+  vim.ui.open(url)
 end
 
 -- Picker utilities
@@ -265,17 +265,7 @@ function M.items_select(items, opts, on_choice)
 end
 
 function M.close_all_buffers()
-  local ok, bufferline = pcall(require, "bufferline")
-  if not ok then
-    vim.notify("Bufferline not available", vim.log.levels.ERROR)
-    return
-  end
-
-  for _, e in ipairs(bufferline.get_elements().elements) do
-    vim.schedule(function()
-      vim.cmd("bd " .. e.id)
-    end)
-  end
+  Snacks.bufdelete.all()
 end
 
 -- Setup user commands
@@ -308,7 +298,16 @@ function M.php_goto_references()
   -- Relative path without extension, with backslashes for PHP namespace imports
   -- Modules/News/App/Models/News.php -> Modules\News\App\Models\News
   local classname = vim.fn.expand("%:t:r")
-  local relpath = vim.fn.expand("%:.:r"):gsub("/", "\\\\")
+  local namespace
+  for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, 50, false)) do
+    namespace = line:match("^%s*namespace%s+([%w_\\]+)%s*;")
+    if namespace then
+      break
+    end
+  end
+  local fqcn = namespace and (namespace .. "\\" .. classname)
+    or vim.fn.expand("%:.:r"):gsub("^%l", string.upper):gsub("/", "\\")
+  local relpath = fqcn:gsub("\\", "\\\\")
   -- Match both: full namespace import AND same-dir static/method usage (News::)
   local pattern = relpath .. "|" .. classname .. "::"
 
