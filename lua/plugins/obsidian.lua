@@ -4,13 +4,13 @@ return {
   cmd = { "Obsidian" },
   keys = {
     { "<leader>On", "<cmd>Obsidian new<CR>", desc = "New note" },
-    { "<leader>Os", "<cmd>Obsidian quick-switch<CR>", desc = "Quick switch" },
+    { "<leader>Os", "<cmd>Obsidian quick_switch<CR>", desc = "Quick switch" },
     { "<leader>Ob", "<cmd>Obsidian backlinks<CR>", desc = "Backlinks" },
     { "<leader>Od", "<cmd>Obsidian dailies<CR>", desc = "Dailies" },
     { "<leader>Ot", "<cmd>Obsidian template<CR>", desc = "Insert template" },
     { "<leader>sO", "<cmd>Obsidian search<CR>", desc = "Search notes" },
     { "<leader>Or", "<cmd>Obsidian rename<CR>", desc = "Rename note" },
-    { "<leader>Oc", "<cmd>Obsidian toggle-checkbox<CR>", desc = "Toggle checkbox" },
+    { "<leader>Oc", "<cmd>Obsidian toggle_checkbox<CR>", desc = "Toggle checkbox" },
     { "<leader>OT", "<cmd>Obsidian tags<CR>", desc = "Search tags" },
   },
   opts = {
