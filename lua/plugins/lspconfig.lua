@@ -36,6 +36,15 @@ return {
         gdscript = require("lsp.gdscript"),
       })
 
+      -- K/<S-k> belongs to Treewalker Up; LazyVim's buffer-local K hover would shadow it
+      local all = opts.servers["*"] or {}
+      opts.servers["*"] = all
+      all.keys = all.keys or {}
+      vim.list_extend(all.keys, {
+        { "K", false },
+        { "gh", vim.lsp.buf.hover, desc = "Hover" },
+      })
+
       opts.setup = vim.tbl_deep_extend("force", opts.setup or {}, {
         vtsls = function(_, opts)
           opts.handlers = opts.handlers or {}

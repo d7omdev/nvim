@@ -63,19 +63,19 @@ return {
       -- Define mapSymbols function in proper scope
       local function mapSymbols(status)
         local statusMap = {
-          [" M"] = { symbol = "󰦒", hlGroup = "MiniDiffSignChange" },
-          ["M "] = { symbol = "•", hlGroup = "MiniDiffSignChange" },
-          ["MM"] = { symbol = "≠", hlGroup = "MiniDiffSignChange" },
-          ["A "] = { symbol = "+", hlGroup = "MiniDiffSignAdd" },
-          ["AA"] = { symbol = "≈", hlGroup = "MiniDiffSignAdd" },
-          ["D "] = { symbol = "-", hlGroup = "MiniDiffSignDelete" },
-          ["AM"] = { symbol = "⊕", hlGroup = "MiniDiffSignChange" },
-          ["AD"] = { symbol = "-•", hlGroup = "MiniDiffSignChange" },
-          ["R "] = { symbol = "→", hlGroup = "MiniDiffSignChange" },
-          ["U "] = { symbol = "‖", hlGroup = "MiniDiffSignChange" },
-          ["UU"] = { symbol = "⇄", hlGroup = "MiniDiffSignAdd" },
-          ["UA"] = { symbol = "⊕", hlGroup = "MiniDiffSignAdd" },
-          ["??"] = { symbol = "?", hlGroup = "MiniDiffSignDelete" },
+          [" M"] = { symbol = "󰦒", hlGroup = "GitSignsChange" },
+          ["M "] = { symbol = "•", hlGroup = "GitSignsChange" },
+          ["MM"] = { symbol = "≠", hlGroup = "GitSignsChange" },
+          ["A "] = { symbol = "+", hlGroup = "GitSignsAdd" },
+          ["AA"] = { symbol = "≈", hlGroup = "GitSignsAdd" },
+          ["D "] = { symbol = "-", hlGroup = "GitSignsDelete" },
+          ["AM"] = { symbol = "⊕", hlGroup = "GitSignsChange" },
+          ["AD"] = { symbol = "-•", hlGroup = "GitSignsChange" },
+          ["R "] = { symbol = "→", hlGroup = "GitSignsChange" },
+          ["U "] = { symbol = "‖", hlGroup = "GitSignsChange" },
+          ["UU"] = { symbol = "⇄", hlGroup = "GitSignsAdd" },
+          ["UA"] = { symbol = "⊕", hlGroup = "GitSignsAdd" },
+          ["??"] = { symbol = "?", hlGroup = "GitSignsDelete" },
           ["!!"] = { symbol = "", hlGroup = "Comment" },
         }
 
